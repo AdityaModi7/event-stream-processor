@@ -1,0 +1,39 @@
+kafka:
+  bootstrap-servers: "localhost:9092"
+  consumer:
+    group-id: "event-processor-group"
+    topics:
+      - "raw-events"
+    auto-offset-reset: "earliest"
+    max-poll-records: 500
+    max-poll-interval-ms: 300000
+    session-timeout-ms: 30000
+    enable-auto-commit: false
+    fetch-min-bytes: 1
+    fetch-max-wait-ms: 500
+
+elasticsearch:
+  hosts:
+    - "http://localhost:9200"
+  index-prefix: "events"
+  bulk:
+    batch-size: 200
+    flush-interval-ms: 5000
+    max-retries: 3
+    retry-backoff-ms: 1000
+  template:
+    name: "events-template"
+    shards: 1
+    replicas: 0
+
+alerting:
+  evaluation-interval-ms: 1000
+  default-cooldown-ms: 300000
+
+api:
+  port: 8080
+  host: "0.0.0.0"
+
+pipeline:
+  shutdown-timeout-ms: 10000
+  processing-threads: 4

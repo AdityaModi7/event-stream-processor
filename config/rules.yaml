@@ -1,0 +1,96 @@
+rules:
+  - id: "high-cpu-usage"
+    name: "High CPU Usage Detection"
+    description: "Flags events where CPU utilization exceeds critical threshold"
+    category: "INFRASTRUCTURE"
+    severity: "CRITICAL"
+    conditions:
+      - field: "type"
+        operator: "equals"
+        value: "system_metric"
+      - field: "payload.metric_name"
+        operator: "equals"
+        value: "cpu_usage"
+      - field: "payload.value"
+        operator: "greater_than"
+        value: "90.0"
+    enrichments:
+      classification: "resource_exhaustion"
+      response_team: "infrastructure-ops"
+    alert:
+      enabled: true
+      threshold: 5
+      window-seconds: 60
+      cooldown-seconds: 300
+      message: "CPU usage exceeded 90% threshold {threshold} times in {window} seconds on host {source}"
+
+  - id: "auth-failure-brute-force"
+    name: "Authentication Failure Burst"
+    description: "Detects potential brute-force attacks via repeated auth failures"
+    category: "SECURITY"
+    severity: "HIGH"
+    conditions:
+      - field: "type"
+        operator: "equals"
+        value: "auth_event"
+      - field: "payload.status"
+        operator: "equals"
+        value: "FAILURE"
+    enrichments:
+      classification: "brute_force_attempt"
+      response_team: "security-ops"
+      mitre_attack_id: "T1110"
+    alert:
+      enabled: true
+      threshold: 10
+      window-seconds: 120
+      cooldown-seconds: 600
+      message: "Detected {threshold}+ auth failures in {window} seconds from source {source}"
+
+  - id: "network-anomaly"
+    name: "Network Traffic Anomaly"
+    description: "Identifies unusual outbound data transfer volumes"
+    category: "NETWORK"
+    severity: "HIGH"
+    conditions:
+      - field: "type"
+        operator: "equals"
+        value: "network_event"
+      - field: "payload.direction"
+        operator: "equals"
+        value: "outbound"
+      - field: "payload.bytes_transferred"
+        operator: "greater_than"
+        value: "104857600"
+    enrichments:
+      classification: "data_exfiltration_risk"
+      response_team: "security-ops"
+      mitre_attack_id: "T1048"
+    alert:
+      enabled: true
+      threshold: 3
+      window-seconds: 300
+      cooldown-seconds: 900
+      message: "Large outbound transfers detected: {threshold}+ events exceeding 100MB in {window} seconds"
+
+  - id: "service-error-spike"
+    name: "Service Error Rate Spike"
+    description: "Detects elevated error rates in application services"
+    category: "APPLICATION"
+    severity: "MEDIUM"
+    conditions:
+      - field: "type"
+        operator: "equals"
+        value: "app_log"
+      - field: "payload.level"
+        operator: "matches"
+        value: "^(ERROR|FATAL)$"
+    enrichments:
+      classification: "service_degradation"
+      response_team: "app-ops"
+    alert:
+      enabled: true
+      threshold: 20
+      window-seconds: 60
+      cooldown-seconds: 300
+      message: "Error rate spike: {threshold}+ errors in {window} seconds from service {source}"
